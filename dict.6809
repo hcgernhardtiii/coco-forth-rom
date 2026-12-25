@@ -1,4 +1,6 @@
 _dicttop
+
+;	>0
 _gtz	fdb	_ltz
 	fcb	$82
 	fcb	$30,$3e
@@ -9,6 +11,7 @@ __gtz	lbsr	___usne
 	lble	__false
 	rts
 
+;	<0
 _ltz	fdb	_nez
 	fcb	$82
 	fcb	$30,$3c
@@ -19,18 +22,21 @@ __ltz	lbsr	___usne
 	lbge	__false
 	rts
 
+;	≠0
 _nez	fdb	_ne
 	fcb	$83
 	fcb	$30,$3c,$3e
 __nez	lbsr	__eqz
 	lbra	__eqz
 
+;	≠
 _ne	fdb	_ult
 	fcb	$82
 	fcb	$3c,$3e
 __ne	lbsr	__eq
 	lbra	__eqz
 
+;	u< : unsigned less-than
 _ult	fdb	_ugt
 	fcb	$82
 	fcv	"u",$3c
@@ -46,6 +52,7 @@ __ult	lbsr	__depth
 	lbls	__false
 	rts
 
+;	u> : unsigned greater than
 _ugt	fdb	_dot_s
 	fcb	$82
 	fcv	"u",$3e
@@ -61,6 +68,7 @@ __ugt	lbsr	__depth
 	lbhs	__false
 	rts
 
+;	.s : print the string whose descriptor is on the stack
 _dot_s	fdb	_rot
 	fcb	$82
 	fcv	$2e,"s"
@@ -101,6 +109,7 @@ __dot_s	; prefix a space character
 !	leas	2,s		; Clear our saved top of stack
 	rts			; and go home.
 
+;	rot : (TOS on left) : 0 1 2 -> 2 0 1
 _rot	fdb	_over
 	fcb	$83
 	fcv	"rot"
@@ -115,6 +124,7 @@ _i_rot	pulu d,x,y
 	pshu y
 	rts
 
+;	over : (TOS on left) : 0 1 -> 1 0 1
 _over	fdb	_not
 	fcb	$84
 	fcv	"over"
@@ -128,6 +138,7 @@ _i_over	ldd	2,u
 	pshu	d
 	rts	
 
+;	not : same as =0
 _not	fdb	_gt
 	fcb	$83
 	fcv	"not"
@@ -148,6 +159,7 @@ __gt	lbsr	__depth
 	bge	__false
 	rts
 
+;	<
 _lt	fdb	_eqz
 	fcb	$81
 	fcb	$3c		; '<'
@@ -163,6 +175,7 @@ __lt	lbsr	__depth
 	ble	__false
 	rts
 
+;	=0
 _eqz	fdb	_eq
 	fcb	$82
 	fcb	$30,$3d		; '0='
@@ -173,6 +186,7 @@ __eqz	lbsr	___usne
 	bne	__false
 	rts
 
+;	=
 _eq	fdb	_true
 	fcb	$81
 	fcb	$3d		; '='
@@ -208,6 +222,7 @@ __false	clra
 	pshu d
 	rts
 
+:	: : “colon” : starts a new word
 _colon	fdb	_semicolon
 	fcb	$81
 	fcb	$3a		; ':'
@@ -236,6 +251,7 @@ __colon	; Are the restore points empty?  Because if they're not, we already have
 	pshu	d
 	rts
 
+:	; : “semicolon” : ends the new word
 _semicolon
 	fdb	_literal
 	fcb	$c1
@@ -291,12 +307,14 @@ _i_compilec
 	stx	dsptr		; Save the new data space pointer
 	rts			; We're done here
 
+;	[ : “left bracket” : leaves compile mode for immediate mode
 _lbkt   fdb	_rbkt
 	fcb	$c1
 	fcb	$1b		; '['
 __lbkt	clr	complst
 	rts
 
+;	[ : “right bracket” : returns to compile mode
 _rbkt	fdb	_execute
 	fcb	$81
 	fcb	$1d		; ']'
